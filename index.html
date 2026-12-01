@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Finanz-Kompass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Finanz-Kompass</h1>
+      <p class="finding" id="finding"></p>
+    </div>
+    <div class="drop" id="drop">
+      <div class="row"><strong>Kontoauszug importieren</strong><span class="note" id="src">Beispieldaten</span></div>
+      <p>Eine oder mehrere CSV-Dateien hierher ziehen. Getestet mit den Formaten von Sparkasse, ING, DKB, N26 und Volksbank. Die Daten bleiben in diesem Browser.</p>
+      <div class="row" style="justify-content:flex-start;flex-wrap:wrap">
+        <label class="btn" for="file">CSV wählen</label>
+        <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
+        <button class="btn ghost" id="demo" type="button">Beispieldaten</button>
+        <button class="btn ghost" id="clear" type="button">Gespeicherte Daten löschen</button>
+      </div>
+      <p class="err" id="err" hidden></p>
+      <p class="note" id="info" hidden></p>
+    </div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+  <h2 id="projTitle">Hochrechnung</h2>
+  <p class="sub">Vermögensentwicklung bei gleicher Sparleistung – drei Wege, dein Geld anzulegen.</p>
+  <div class="proj">
+    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Hochrechnung Vermögen"></svg></div>
+    <div class="ctrl">
+      <label for="bal"><span class="row">Aktueller Kontostand <b id="balV"></b></span><input type="number" id="bal" value="6800" step="100" min="0"></label>
+      <label for="rate"><span class="row">Sparrate pro Monat <b id="rateV"></b></span><input type="range" id="rate" min="0" max="3000" step="25"></label>
+      <label for="ret"><span class="row">ETF-Rendite p. a. <b id="retV"></b></span><input type="range" id="ret" min="3" max="10" step="0.5" value="7"></label>
+      <label for="yrs"><span class="row">Zeitraum <b id="yrsV"></b></span><input type="range" id="yrs" min="5" max="40" step="1" value="20"></label>
+      <label class="chk" for="usePot"><input type="checkbox" id="usePot"> Potenziale umsetzen <span id="potAdd" style="color:var(--pink);white-space:nowrap"></span></label>
+      <div class="results" id="results"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Wofür dein Geld geht</h2>
+    <p class="sub">Durchschnitt pro Monat, Sparplan ausgenommen.</p>
+    <div id="cats"></div>
+  </div>
+  <div>
+    <h2 id="monTitle">Monat für Monat</h2>
+    <div class="legend"><span><i style="background:var(--sky)"></i>Einnahmen</span><span><i style="background:var(--pink)"></i>Ausgaben</span></div>
+    <div class="months" id="months"></div>
+    <div class="mlab" id="mlab"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Potenziale</h2>
+    <p class="sub">Was einzelne Hebel bringen, inkl. Wert in 20 Jahren bei 7 % ETF-Rendite.</p>
+    <div id="pots"></div>
+  </div>
+  <div>
+    <h2>Tipps</h2>
+    <p class="sub">Aus deinen Zahlen abgeleitet. Keine Anlageberatung.</p>
+    <ul class="tips" id="tips"></ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 id="recTitle">Laufende Verträge</h2>
+  <p class="sub">Erkannt an gleichem Empfänger und gleichem Betrag in mindestens drei Monaten.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Empfänger</th><th>Kategorie</th><th style="text-align:right">pro Monat</th><th style="text-align:right">pro Jahr</th></tr></thead><tbody id="rec"></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Umsätze</h2>
+  <p class="sub">Kategorie falsch? Direkt ändern, alle Auswertungen rechnen neu.</p>
+  <div class="filters">
+    <input type="search" id="q" placeholder="Suchen" aria-label="Umsätze durchsuchen">
+    <select id="fcat" aria-label="Kategorie filtern"></select>
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Datum</th><th>Beschreibung</th><th>Kategorie</th><th style="text-align:right">Betrag</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="note" id="count"></p>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>So ist das Tool aufgebaut</h2>
+  <p class="sub">Sechs Module, jedes einzeln austauschbar. Später ersetzt eine Bank-Schnittstelle nur das erste.</p>
+  <div class="pipe">
+    <div class="st"><h3>Import</h3><p>CSV einlesen, Trennzeichen und Spalten erkennen, Banken-Profile.</p></div>
+    <div class="st"><h3>Normalisierung</h3><p>Datum, Betrag (1.234,56), Text vereinheitlichen, Duplikate filtern.</p></div>
+    <div class="st"><h3>Kategorisierung</h3><p>Stichwort-Regeln, manuelle Korrektur wird als neue Regel gemerkt.</p></div>
+    <div class="st"><h3>Analyse</h3><p>Monatswerte, Sparquote, Fixkosten, Abo-Erkennung.</p></div>
+    <div class="st"><h3>Potenziale &amp; Tipps</h3><p>Regel-Engine mit Benchmarks, sortiert nach Euro-Wirkung.</p></div>
+    <div class="st"><h3>Hochrechnung</h3><p>Zinseszins-Szenarien: Konto, Tagesgeld, ETF.</p></div>
+  </div>
+</div></section>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

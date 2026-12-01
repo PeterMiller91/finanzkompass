@@ -1,0 +1,12 @@
+{
+  "name": "finanzkompass",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kontoauszüge (CSV) auswerten: Kategorien, Potenziale, Tipps und Vermögens-Hochrechnung.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "npx --yes serve ."
+  },
+  "engines": { "node": ">=18" }
+}
