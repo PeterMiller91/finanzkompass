@@ -1,13 +1,14 @@
 // Oberfläche: verbindet die Module mit der Seite.
 
-import { CATEGORIES, categorize } from './categories.js';
+import { CATEGORIES } from './categories.js';
 import { analyse } from './analysis.js';
 import { potentials, tips } from './insights.js';
 import { futureValue, SCENARIOS } from './projection.js';
 import { parseCSV } from './importer.js';
 import { mergeFiles } from './normalize.js';
 import { sampleTransactions } from './sample.js';
-import { saveState, loadState, clearState } from './storage.js';
+import { saveState, loadState, clearState, loadEntries, saveEntries } from './storage.js';
+import { reconcile } from './entries.js';
 import { eur, big, esc } from './format.js';
 
 const $ = (id) => document.getElementById(id);
@@ -15,6 +16,7 @@ const DEFAULT_BALANCE = 6800;
 const TABLE_LIMIT = 25;
 
 let tx = [];
+let imported = []; // Buchungen aus Kontoauszügen, ohne Handy-Einträge
 let learned = {};
 let real = false; // nur echte Importe werden gespeichert, nie Beispieldaten
 let A = null;
@@ -27,17 +29,25 @@ function showError(msg) { $('err').textContent = msg; $('err').hidden = !msg; }
 
 function persist() {
   if (!real) return;
-  saveState({ tx: tx.map(({ d, text, amt }) => ({ d, text, amt })), learned, bal: $('bal').value, src: $('src').textContent });
+  saveState({ tx: imported, learned, bal: $('bal').value, src: $('src').textContent });
 }
 
 function load(list, label, isReal) {
   real = !!isReal;
-  tx = list.map((t) => ({ ...t, cat: categorize(t, learned) })).sort((a, b) => b.d.localeCompare(a.d));
+  imported = list.map(({ d, amt, text }) => ({ d, amt, text }));
   $('src').textContent = label;
   $('rate').dataset.init = '';
-  render();
+  rebuild();
   persist();
 }
+
+/** Kontoauszug + Handy-Einträge (Bons, Barausgaben, Abhebungen) zusammenführen und neu zeichnen. */
+function rebuild() {
+  tx = reconcile(imported, loadEntries(), learned).tx.sort((a, b) => b.d.localeCompare(a.d));
+  render();
+}
+
+const kindLabel = (t) => (t.kind === 'abhebung' ? 'Abhebung (Handy)' : t.kind ? (t.src === 'bon' ? 'Bon' : 'Handy') + (t.pay === 'bar' ? ', bar' : '') : '');
 
 function render() {
   const a = (A = analyse(tx, balance()));
@@ -103,7 +113,7 @@ function renderTable() {
   const fc = $('fcat').value;
   const list = tx.filter((t) => (!fc || t.cat === fc) && (!q || t.text.toLowerCase().includes(q)));
   $('rows').innerHTML = list.slice(0, TABLE_LIMIT).map((t) =>
-    `<tr><td data-l="Datum" class="num" style="text-align:left">${esc(t.d.split('-').reverse().join('.'))}</td><td data-l="Beschreibung">${esc(t.text)}</td><td data-l="Kategorie"><select data-i="${tx.indexOf(t)}" aria-label="Kategorie">${CATEGORIES.map((c) => `<option${c === t.cat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></td><td data-l="Betrag" class="num${t.amt > 0 ? ' pos' : ''}">${esc(eur(t.amt, 2))}</td></tr>`).join('');
+    `<tr><td data-l="Datum" class="num" style="text-align:left">${esc(t.d.split('-').reverse().join('.'))}</td><td data-l="Beschreibung">${esc(t.text)}${t.note ? ` <span class="note">· ${esc(t.note)}</span>` : ''}${t.kind ? ` <span class="note">· ${esc(kindLabel(t))}</span>` : ''}</td><td data-l="Kategorie"><select data-i="${tx.indexOf(t)}" aria-label="Kategorie">${CATEGORIES.map((c) => `<option${c === t.cat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></td><td data-l="Betrag" class="num${t.amt > 0 ? ' pos' : ''}">${esc(eur(t.amt, 2))}</td></tr>`).join('');
   $('count').textContent = `${list.length} Buchungen${list.length > TABLE_LIMIT ? `, die neuesten ${TABLE_LIMIT} angezeigt (Suche oder Filter für mehr)` : ''}.`;
 }
 
@@ -189,15 +199,23 @@ const ro = new ResizeObserver(renderProjection);
 ro.observe($('fig'));
 ['rate', 'ret', 'yrs', 'usePot'].forEach((id) => $(id).addEventListener('input', renderProjection));
 $('bal').addEventListener('input', () => { render(); persist(); });
+// Einträge vom Handy-Tab übernehmen
+window.addEventListener('storage', rebuild);
 $('q').addEventListener('input', renderTable);
 $('fcat').addEventListener('change', renderTable);
 $('rows').addEventListener('change', (e) => {
   const i = e.target.dataset.i;
   if (i == null) return;
   const t = tx[+i];
-  learned[t.text] = e.target.value;
-  tx.forEach((o) => { if (o.text === t.text) o.cat = e.target.value; });
-  render();
+  const cat = e.target.value;
+  const entryId = t.kind ? t.id : t.matched;
+  if (entryId) {
+    const list = loadEntries();
+    const entry = list.find((x) => x.id === entryId);
+    if (entry) { entry.cat = cat; saveEntries(list); }
+  }
+  if (!t.kind) learned[t.text] = cat;
+  rebuild();
   persist();
 });
 $('file').addEventListener('change', (e) => {
@@ -240,3 +258,5 @@ if (saved) {
 } else {
   load(sampleTransactions(), 'Beispieldaten');
 }
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -1,6 +1,7 @@
 // Analyse: Monatswerte, Sparquote, Ausgaben je Kategorie, laufende Verträge.
 
 import { SAVING } from './categories.js';
+import { CASH, isWithdrawal } from './entries.js';
 
 // Kategorien mit schwankenden Einzelkäufen sind keine Verträge, auch wenn Beträge zufällig ähneln.
 const NOT_CONTRACT = [SAVING, 'Lebensmittel', 'Restaurants & Lieferdienste', 'Shopping', 'Bargeld & Sonstiges', 'Gesundheit & Drogerie'];
@@ -31,6 +32,17 @@ export function recurring(tx) {
 }
 
 /**
+ * Bar bezahlte Ausgaben stecken schon in einer Abhebung. Pro Monat wird der kleinere Wert aus
+ * "noch nicht zugeordnet abgehoben" und "bar ausgegeben" von den Abhebungen abgezogen.
+ */
+export function cashOffset(tx, month) {
+  const inMonth = tx.filter((t) => t.d.startsWith(month));
+  const spentCash = -inMonth.filter((t) => t.kind === 'ausgabe' && t.pay === 'bar').reduce((a, t) => a + t.amt, 0);
+  const withdrawn = -inMonth.filter((t) => t.amt < 0 && t.cat === CASH && isWithdrawal(t)).reduce((a, t) => a + t.amt, 0);
+  return Math.min(spentCash, withdrawn);
+}
+
+/**
  * @param tx Buchungen mit Kategorie ({d, amt, text, cat})
  * @param balance aktueller Kontostand
  */
@@ -43,13 +55,20 @@ export function analyse(tx, balance = 0) {
   const byCat = {};
   for (const t of tx) if (isSpend(t)) byCat[t.cat] = (byCat[t.cat] || 0) - t.amt / n;
 
+  const offsets = months.map((m) => cashOffset(tx, m));
+  const offsetTotal = offsets.reduce((a, b) => a + b, 0);
+  if (offsetTotal > 0) {
+    byCat[CASH] = (byCat[CASH] || 0) - offsetTotal / n;
+    if (byCat[CASH] < 0.005) delete byCat[CASH];
+  }
+
   const inc = sum((t) => t.amt > 0) / n;
   const etf = -sum((t) => t.cat === SAVING) / n;
   const cons = Object.values(byCat).reduce((a, b) => a + b, 0);
-  const per = months.map((m) => ({
+  const per = months.map((m, i) => ({
     m,
     inc: sum((t) => t.d.startsWith(m) && t.amt > 0),
-    out: -sum((t) => t.d.startsWith(m) && isSpend(t)),
+    out: -sum((t) => t.d.startsWith(m) && isSpend(t)) - offsets[i],
   }));
 
   const rec = recurring(tx);

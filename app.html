@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Finanz-Kompass</title>
+<meta name="theme-color" content="#0a2540">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kompass">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <span id="month">Monat</span>
+    <a href="index.html">Dashboard</a>
+  </header>
+
+  <section class="hero" aria-live="polite">
+    <div id="budgetView">
+      <span class="label" id="leftLabel">noch frei diesen Monat</span>
+      <strong class="big" id="left">–</strong>
+      <div class="meter" aria-hidden="true"><div id="fill"></div><i id="today"></i></div>
+      <p class="pace" id="pace"></p>
+      <p class="plan" id="plan"></p>
+      <button class="link" id="editBudget" type="button">Budget ändern</button>
+    </div>
+    <form id="budgetForm" class="budget" hidden>
+      <label for="budgetIn">Monatsbudget für Ausgaben</label>
+      <p class="hint" id="budgetHint">Wie viel willst du pro Monat ausgeben, ohne Sparplan?</p>
+      <div class="inline"><input id="budgetIn" inputmode="decimal" autocomplete="off" placeholder="z. B. 2.000"><button class="btn" type="submit">Speichern</button></div>
+    </form>
+  </section>
+
+  <p class="wallet" id="wallet" hidden></p>
+
+  <div class="actions">
+    <label class="btn big-btn" for="cam">Bon scannen</label>
+    <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+    <button class="btn ghost" id="addSpend" type="button">Ausgabe eintragen</button>
+    <button class="btn ghost" id="addCash" type="button">Bargeld abgehoben</button>
+  </div>
+  <p class="sub-action"><label for="gallery" class="link">Bon-Foto aus der Galerie wählen</label><input type="file" id="gallery" accept="image/*" hidden></p>
+
+  <section class="block">
+    <h2>Diesen Monat nach Kategorie</h2>
+    <div id="cats"></div>
+  </section>
+
+  <section class="block">
+    <h2>Zuletzt erfasst</h2>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <p class="install" id="install" hidden></p>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<form class="sheet" id="sheet" hidden novalidate>
+  <div class="seg" role="tablist">
+    <button type="button" role="tab" id="m-ausgabe" aria-selected="true">Ausgabe</button>
+    <button type="button" role="tab" id="m-abhebung" aria-selected="false">Bargeld abgehoben</button>
+  </div>
+
+  <div class="scan" id="scanBox" hidden>
+    <img id="preview" alt="Foto des Bons">
+    <div>
+      <p id="scanStatus">Bon wird gelesen …</p>
+      <div class="meter small"><div id="scanFill"></div></div>
+      <details><summary>Erkannter Text</summary><pre id="ocrText"></pre></details>
+    </div>
+  </div>
+
+  <label class="field" for="f-amt">Betrag in €
+    <input id="f-amt" inputmode="decimal" autocomplete="off" placeholder="0,00" class="amount">
+  </label>
+  <label class="field" for="f-text"><span id="textLabel">Geschäft oder Notiz</span>
+    <input id="f-text" autocomplete="off" placeholder="z. B. Wochenmarkt">
+  </label>
+  <label class="field" for="f-date">Datum
+    <input id="f-date" type="date">
+  </label>
+  <fieldset class="field">
+    <legend id="catLegend">Kategorie</legend>
+    <div class="chips" id="chips"></div>
+  </fieldset>
+  <fieldset class="field" id="payField">
+    <legend>Bezahlt mit</legend>
+    <div class="seg small">
+      <label><input type="radio" name="pay" value="karte" checked> Karte</label>
+      <label><input type="radio" name="pay" value="bar"> Bar</label>
+    </div>
+  </fieldset>
+  <p class="err" id="formErr" hidden></p>
+  <div class="row">
+    <button class="btn ghost" type="button" id="cancel">Abbrechen</button>
+    <button class="btn" type="submit">Speichern</button>
+  </div>
+</form>
+
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button type="button" id="undo" class="link" hidden>Rückgängig</button></div>
+
+<script type="module" src="src/mobile.js"></script>
+</body>
+</html>

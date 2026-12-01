@@ -7,6 +7,9 @@ test('parseAmount versteht deutsche und englische Schreibweise', () => {
   assert.equal(parseAmount('-25,40 €'), -25.4);
   assert.equal(parseAmount('-59.95'), -59.95);
   assert.equal(parseAmount('1,234.50'), 1234.5);
+  assert.equal(parseAmount('2.000'), 2000);
+  assert.equal(parseAmount('1.250.000'), 1250000);
+  assert.equal(parseAmount('12.5'), 12.5);
   assert.ok(Number.isNaN(parseAmount('')));
 });
 

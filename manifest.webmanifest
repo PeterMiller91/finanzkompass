@@ -1,0 +1,22 @@
+{
+  "name": "Finanz-Kompass",
+  "short_name": "Kompass",
+  "description": "Budget im Blick, Bons scannen, Ausgaben und Bargeld erfassen.",
+  "lang": "de",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a2540",
+  "theme_color": "#0a2540",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Bon scannen", "url": "app.html" },
+    { "name": "Dashboard", "url": "index.html" }
+  ]
+}

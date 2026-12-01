@@ -1,6 +1,7 @@
 /* Finanz-Kompass: Tiefsee-Grund, weiße Schrift, Himmelblau für Nebenwerte, Signal-Pink für ETF-Pfad und Potenziale. */
 :root{color-scheme:dark;--bg:#0a2540;--panel:#0e2f55;--line:rgba(143,211,255,.2);--ink:#fff;--mute:#b9cde2;--sky:#8fd3ff;--pink:#ff5c8a}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
@@ -15,7 +16,7 @@ h2{font-weight:600;font-size:22px;line-height:1.2;letter-spacing:-.01em;margin:0
 .drop p{margin:0;font-size:14px;color:var(--mute)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--sky);color:#0a2540;font:600 15px "Hanken Grotesk",sans-serif;border:0;cursor:pointer;width:max-content}
 .btn:hover{background:#fff}
-.btn.ghost{background:transparent;color:var(--sky);border:1px solid var(--sky)}
+.btn.ghost{text-decoration:none;background:transparent;color:var(--sky);border:1px solid var(--sky)}
 .err{color:var(--pink);font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line);margin-top:24px}
 .kpi{background:var(--bg);padding:14px 16px 14px 0}

@@ -17,3 +17,20 @@ export function loadState() {
 export function clearState() {
   try { localStorage.removeItem(KEY); } catch { /* nichts zu tun */ }
 }
+
+// Handy-Einträge (Bons, Barausgaben, Abhebungen) und Einstellungen liegen getrennt vom Import,
+// damit ein neuer Kontoauszug sie nicht überschreibt.
+const ENTRIES = 'finanzkompass.eintraege.v1';
+const SETTINGS = 'finanzkompass.einstellungen.v1';
+
+const readJSON = (key, fallback) => {
+  try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
+};
+const writeJSON = (key, value) => {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+};
+
+export const loadEntries = () => { const v = readJSON(ENTRIES, []); return Array.isArray(v) ? v : []; };
+export const saveEntries = (list) => writeJSON(ENTRIES, list);
+export const loadSettings = () => readJSON(SETTINGS, {});
+export const saveSettings = (s) => writeJSON(SETTINGS, s);

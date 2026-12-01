@@ -3,6 +3,7 @@
 /** "1.234,56" / "-25,40 €" / "-59.95" → Zahl. Gibt NaN zurück, wenn nichts erkennbar ist. */
 export function parseAmount(raw) {
   let s = String(raw ?? '').replace(/[€\s]|EUR/g, '');
+  if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) return parseFloat(s.replace(/\./g, '')); // "2.000" = zweitausend
   s = /,\d{1,2}$/.test(s) ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
   return parseFloat(s);
 }
